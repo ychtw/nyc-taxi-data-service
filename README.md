@@ -70,19 +70,28 @@ nyc-taxi-data-service/
 └── README.md
 ```
 
+## Prerequisites
+
+- [uv](https://docs.astral.sh/uv/getting-started/installation/): Python environment and dependency management
+- [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose: for running the serving stack and Kafka in containers
+
+Also make sure you have:
+- **Disk space** for the downloaded TLC parquet files. As a rough estimate, when downloading all four vehicle types, reserve around 500–600 MB per month.
+- **Free ports** `9092` (Kafka) and `8000` (API), or configure different ports in `infra/env/.env.local`.
+- **For the AWS quickstart only:** an AWS account with credentials that can read from and write to the target S3 bucket. The AWS CLI runs inside a container, so it does not need to be installed locally.
+
 
 ## Quickstart: Local
 1. Set up and activate the project's Python virtual environment
     ```bash
     uv sync                   # set up project Python environment
     source .venv/bin/activate # activate Python environment
-    uv pip install -e .       # install project package
     ```
-2. Modify relevant runtime config (`config/runtime.yaml`) as needed, especially:
+2. Modify relevant runtime config (`src/nyc_taxi_data_service/config/runtime.yaml`) as needed, especially:
     - `storage`: storage type and destination; use `local` when serving locally
     - `time_frame`: month range time frame of trip data to download
-    - `vehicle_types`: vehicle types of taxi trips (yellow, green, fhv, fhvhv)
-    - `serving.mimic_current_date`: date from which the service's mimic clock starts when a session begins
+    - `vehicle_types`: vehicle types of taxi trips (`yellow`, `green`, `fhv`, `fhvhv`)
+   - `serving.mimic_current_date`: date from which the service's mimic clock starts when a session begins (must be within the configured `time_frame`)
 3. Download trip data
     ```bash
     python -m nyc_taxi_data_service.bootstrap.pipeline
@@ -93,7 +102,7 @@ nyc-taxi-data-service/
         docker compose \
             -f infra/compose/docker-compose.serving.yaml \
             --env-file infra/env/.env.local \
-            up
+            up --build
         ```
         This starts Kafka, initializes the shared service clock, and starts both the API and streaming services.
     - **Option 2**: Run the API and streaming services separately
@@ -118,18 +127,23 @@ nyc-taxi-data-service/
                 ```
     - See the [API Reference](#api-reference) and [Consuming Streaming Data](#consuming-streaming-data) sections for usage
 
+> [!TIP]
+> The `--build` option in `docker compose up` ensures that local code and configuration changes included in the image are picked up when restarting the stack.
+>
+> To clean up dangling images left by rebuilds, run `docker image prune`.
+
 
 ## Quickstart: AWS
 1. Create `infra/env/.env.aws` from template file (`infra/env/.env.aws.template`) and configure the required AWS credentials and region.
-2. As with the local setup, modify relevant runtime config (`config/runtime.yaml`) as needed (see step 2 of [Quickstart: Local](#quickstart-local) above), especially:
+2. As with the local setup, modify relevant runtime config (`src/nyc_taxi_data_service/config/runtime.yaml`) as needed (see step 2 of [Quickstart: Local](#quickstart-local) above), especially:
     - Set `storage.target_storage_type` to `s3`
-    - Confirm `time_frame`, `vehicle_types`, `serving.mimic_current_date` and `storage.s3_settings`
+    - Confirm `time_frame`, `vehicle_types`, `serving.mimic_current_date`, and `storage.s3_settings`
 3. Download trip data to S3
     ```bash
     docker compose \
         -f infra/compose/docker-compose.bootstrap.yaml \
         --env-file infra/env/.env.aws \
-        up
+        up --build
     ```
 4. Deploy serving stack
 

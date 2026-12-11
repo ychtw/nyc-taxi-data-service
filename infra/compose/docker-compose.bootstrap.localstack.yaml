@@ -1,3 +1,5 @@
+name: nyc-taxi-data-bootstrap-localstack
+
 services:
   localstack:
     image: localstack/localstack:3.8.1

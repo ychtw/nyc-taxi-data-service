@@ -1,3 +1,5 @@
+name: nyc-taxi-data-service
+
 services:
   broker:
     image: apache/kafka:4.2.0

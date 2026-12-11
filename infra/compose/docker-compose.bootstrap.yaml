@@ -1,3 +1,5 @@
+name: nyc-taxi-data-bootstrap
+
 services:
   aws-cli:
     image: amazon/aws-cli:latest
