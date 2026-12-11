@@ -1,7 +1,7 @@
 [project]
 name = "nyc-taxi-data-service"
 version = "0.1.0"
-description = "Add your description here"
+description = "Simulated NYC TLC taxi data service: historical data via REST API, real-time replay via Kafka"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -12,13 +12,21 @@ dependencies = [
     "httpx>=0.28.1",
     "polars>=1.39.3",
     "pyarrow>=23.0.1",
-    "pytest>=9.0.2",
-    "pytest-mock>=3.15.1",
     "pytz>=2026.1.post1",
     "pyyaml>=6.0.3",
     "requests>=2.32.5",
     "tqdm>=4.67.3",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "pytest-mock>=3.15.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.20,<0.13.0"]
+build-backend = "uv_build"
 
 [tool.fastapi]
 entrypoint = "nyc_taxi_data_service.serving.api.app:app"
